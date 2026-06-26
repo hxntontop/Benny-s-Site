@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Benny's Original Motorworks - Hub Interactif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&display=swap');
+        
+        body { 
+            font-family: 'Rajdhani', sans-serif; 
+            background-color: #08080c;
+            background-image: 
+                linear-gradient(rgba(147, 51, 234, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(147, 51, 234, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, #09090e, #110d1a);
+            background-size: 20px 20px, 20px 20px, 100% 100%;
+            color: #e2e8f0; 
+        }
+        
+        .neon-text { text-shadow: 0 0 10px #a855f7, 0 0 20px #9333ea; }
+        .neon-border-glow { box-shadow: 0 0 20px rgba(147, 51, 234, 0.15); border-color: rgba(147, 51, 234, 0.4); }
+        .font-header { font-family: 'Orbitron', sans-serif; }
+        
+        .bg-carbon {
+            background-color: #12121a;
+            background-image: linear-gradient(45deg, #161622 25%, transparent 25%, transparent 75%, #161622 75%, #161622), linear-gradient(45deg, #161622 25%, transparent 25%, transparent 75%, #161622 75%, #161622);
+            background-size: 10px 10px;
+            background-position: 0 0, 5px 5px;
+        }
+
+        /* Animation Néon Lowrider */
+        @keyframes neonRGB {
+            0% { border-color: #9333ea; box-shadow: 0 0 15px rgba(147, 51, 234, 0.4); }
+            33% { border-color: #ec4899; box-shadow: 0 0 15px rgba(236, 72, 153, 0.4); }
+            66% { border-color: #3b82f6; box-shadow: 0 0 15px rgba(59, 130, 246, 0.4); }
+            100% { border-color: #9333ea; box-shadow: 0 0 15px rgba(147, 51, 234, 0.4); }
+        }
+        .neon-lowrider { animation: neonRGB 6s infinite linear; }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- NAVBAR -->
+    <nav id="navbar" class="border-b-2 border-purple-600 bg-[#0b0b10]/95 backdrop-blur-md px-6 py-4 flex justify-between items-center shadow-2xl sticky top-0 z-50 transition-all duration-500">
+        <div class="flex items-center space-x-3">
+            <div class="bg-purple-900/30 p-2 rounded border border-purple-500/30">
+                <i class="fa-solid fa-screwdriver-wrench text-2xl text-purple-400 neon-text animate-pulse"></i>
+            </div>
+            <span class="font-header text-2xl font-black tracking-widest text-white">BENNY'S <span class="text-purple-500">MOTORWORKS</span></span>
+        </div>
+        <div class="flex items-center space-x-4">
+            <!-- Interrupteur Ambiance Néon -->
+            <button onclick="toggleNeonAmbiance()" class="text-xs bg-zinc-900 border border-zinc-700 px-2.5 py-1.5 rounded text-gray-400 hover:text-purple-400 font-bold transition flex items-center space-x-1">
+                <i class="fa-solid fa-lightbulb"></i> <span>Néons Lowrider</span>
+            </button>
+            <div class="flex space-x-3">
+                <button onclick="switchTab('client')" id="btn-client" class="px-5 py-2 rounded font-bold font-header text-sm tracking-wider uppercase border border-purple-500 bg-purple-600 text-white shadow-lg shadow-purple-600/20 transition-all duration-300">
+                    <i class="fa-solid fa-car mr-2"></i>Vitrine
+                </button>
+                <button onclick="handleStaffNav()" id="btn-staff" class="px-5 py-2 rounded font-bold font-header text-sm tracking-wider uppercase border border-gray-700 bg-[#161622] text-gray-400 hover:border-purple-500 hover:text-white transition-all duration-300">
+                    <i class="fa-solid fa-user-gear mr-2"></i>Staff <span id="nav-user-connected" class="text-xs text-purple-400 hidden ml-1"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="max-w-6xl mx-auto p-6 space-y-8">
+
+        <!-- ================= ONGLET CLIENT ================= -->
+        <section id="tab-client" class="space-y-8">
+            <div id="status-banner" class="bg-[#0b0b10]/90 border-l-4 border-green-500 p-5 rounded-xl flex justify-between items-center neon-border-glow border border-purple-900/20">
+                <div class="flex items-center space-x-4">
+                    <div class="hidden sm:flex bg-green-500/10 p-3 rounded-full text-green-400 border border-green-500/20">
+                        <i class="fa-solid fa-door-open text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-header font-bold text-white uppercase tracking-wide">Statut de l'atelier</h2>
+                        <p id="status-desc" class="text-gray-400 text-sm font-medium">Passez faire customiser votre caisse, nos mécanos sont chauds !</p>
+                    </div>
+                </div>
+                <span id="status-badge" class="px-4 py-2 bg-green-950/80 text-green-400 font-header font-black text-xs rounded-lg border border-green-500 shadow-md shadow-green-500/10 tracking-widest animate-pulse">
+                    ● GARAGE OUVERT
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-[#0b0b10]/90 p-6 rounded-xl border border-purple-900/30 space-y-5 shadow-xl relative overflow-hidden group flex flex-col justify-between">
+                    <div class="absolute top-0 right-0 p-8 text-7xl text-purple-600/5 pointer-events-none transition-transform duration-500 group-hover:scale-110">
+                        <i class="fa-solid fa-gem"></i>
+                    </div>
+                    <div class="space-y-4">
+                        <h3 class="text-xl font-header font-black text-white uppercase tracking-wider flex items-center">
+                            <span class="w-2 h-5 bg-purple-500 mr-2 rounded-sm"></span>Sur-mesure uniquement
+                        </h3>
+                        <p class="text-gray-400 leading-relaxed text-base">
+                            Ici, pas de catalogue standardisé. Chaque voiture qui sort des ateliers de Benny's est une œuvre d'art unique en ville. Envoyez votre projet en ligne à nos équipes ou passez directement au garage pour inspecter votre châssis.
+                        </p>
+                    </div>
+                    <div class="bg-purple-950/20 p-4 rounded-lg border border-purple-500/20 text-purple-300 font-semibold flex items-start space-x-3 mt-4">
+                        <i class="fa-solid fa-circle-info mt-1 text-lg"></i>
+                        <span>Remplissez le formulaire de projet ci-contre pour transmettre vos envies à nos équipes sur Discord. Un mécanicien prendra en charge votre dossier dès son arrivée en service.</span>
+                    </div>
+                </div>
+
+                <!-- FORMULAIRE DE DEVIS -->
+                <div class="bg-[#0b0b10]/90 p-6 rounded-xl border border-purple-900/40 space-y-4 shadow-xl">
+                    <h3 class="text-xl font-header font-black text-white uppercase tracking-wider flex items-center">
+                        <span class="w-2 h-5 bg-purple-500 mr-2 rounded-sm"></span>Déposer un projet de Customisation
+                    </h3>
+                    <p class="text-xs text-gray-400">Remplissez les détails suivants pour envoyer directement votre dossier sur notre terminal d'atelier (Discord).</p>
+                    
+                    <div class="space-y-3 pt-2">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-gray-400 text-xs uppercase tracking-wider font-bold mb-1">Votre Nom / Prénom</label>
+                                <input type="text" id="client-nom" placeholder="Ex: John Doe" class="w-full bg-[#14141f] border border-purple-900/50 rounded-lg p-2.5 text-white text-sm focus:outline-none focus:border-purple-500">
+                            </div>
+                            <div>
+                                <label class="block text-gray-400 text-xs uppercase tracking-wider font-bold mb-1">N° de Téléphone</label>
+                                <input type="text" id="client-tel" placeholder="Ex: 555-0192" class="w-full bg-[#14141f] border border-purple-900/50 rounded-lg p-2.5 text-white text-sm focus:outline-none focus:border-purple-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-400 text-xs uppercase tracking-wider font-bold mb-1">Modèle du véhicule</label>
+                            <input type="text" id="client-vehicule" placeholder="Ex: Sultan RS, Buccaneer..." class="w-full bg-[#14141f] border border-purple-900/50 rounded-lg p-2.5 text-white text-sm focus:outline-none focus:border-purple-500">
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-3 pt-1">
+                            <label class="flex items-center space-x-2 bg-[#14141f] p-2.5 rounded-lg border border-purple-900/20 cursor-pointer text-sm">
+                                <input type="checkbox" id="mod-moteur" class="accent-purple-500">
+                                <span class="text-gray-300">Perf. Moteur</span>
+                            </label>
+                            <label class="flex items-center space-x-2 bg-[#14141f] p-2.5 rounded-lg border border-purple-900/20 cursor-pointer text-sm">
+                                <input type="checkbox" id="mod-peinture" class="accent-purple-500">
+                                <span class="text-gray-300">Peinture / Motifs</span>
+                            </label>
+                            <label class="flex items-center space-x-2 bg-[#14141f] p-2.5 rounded-lg border border-purple-900/20 cursor-pointer text-sm">
+                                <input type="checkbox" id="mod-carrosserie" class="accent-purple-500">
+                                <span class="text-gray-300">Kit Carrosserie</span>
+                            </label>
+                            <label class="flex items-center space-x-2 bg-[#14141f] p-2.5 rounded-lg border border-purple-900/20 cursor-pointer text-sm">
+                                <input type="checkbox" id="mod-hydro" class="accent-purple-500">
+                                <span class="text-gray-300">Hydrauliques</span>
+                            </label>
+                        </div>
+
+                        <div class="pt-2">
+                            <button onclick="envoyerProjetDiscord()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-header font-bold py-2.5 rounded-lg uppercase tracking-wider text-xs transition shadow-lg shadow-purple-600/10">
+                                <i class="fa-solid fa-paper-plane mr-2"></i>Transmettre mon projet aux mécanos
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ONGLET STAFF ================= -->
+        <section id="tab-staff" class="hidden space-y-8">
+            <div class="bg-[#0b0b10]/90 p-5 rounded-xl border border-purple-900/20 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-xl">
+                <div class="flex space-x-3 w-full sm:w-auto items-center">
+                    <button onclick="toggleGarage(true)" class="px-4 py-2.5 bg-green-600 hover:bg-green-700 text-white font-header font-bold rounded-lg text-xs uppercase tracking-wider transition">Ouvrir</button>
+                    <button onclick="toggleGarage(false)" class="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-header font-bold rounded-lg text-xs uppercase tracking-wider transition">Fermer</button>
+                    
+                    <!-- Bouton Gestion Equipe (Visible Patrons uniquement) -->
+                    <button onclick="openManageTeamModal()" id="btn-manage-team" class="hidden px-4 py-2.5 bg-purple-900/80 hover:bg-purple-700 border border-purple-500 rounded-lg text-xs font-bold uppercase tracking-wider transition text-white">
+                        <i class="fa-solid fa-users-gear mr-1"></i> Gérer l'Équipe
+                    </button>
+
+                    <button onclick="reinitialiserSemaine()" id="btn-clear-data" class="hidden px-4 py-2.5 bg-amber-700/40 hover:bg-amber-700 border border-amber-600 rounded-lg text-xs font-bold uppercase tracking-wider transition text-amber-200 hover:text-white">
+                        Reset Semaine
+                    </button>
+                </div>
+                
+                <div class="flex items-center space-x-4 w-full sm:w-auto justify-end">
+                    <div id="mecanos-actifs-count" class="bg-purple-950/30 border border-purple-500/30 px-4 py-2 rounded-lg text-sm text-purple-400 font-bold font-header tracking-wide shadow-inner">
+                        <i class="fa-solid fa-user-clock mr-2"></i>0 en service
+                    </div>
+                    <button onclick="deconnecterStaff()" class="px-4 py-2 bg-zinc-800 hover:bg-red-900/40 border border-zinc-700 hover:border-red-600 rounded-lg text-xs font-bold uppercase tracking-wider text-gray-300 transition">
+                        <i class="fa-solid fa-power-off text-red-500 mr-2"></i>Quitter
+                    </button>
+                </div>
+            </div>
+
+            <!-- STATS -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-[#0b0b10]/90 p-5 rounded-xl border-t-4 border-t-blue-500 border border-purple-900/20 shadow-xl">
+                    <span class="text-xs text-blue-400 uppercase font-black tracking-widest block mb-1">Chiffre d'Affaires Global</span>
+                    <div id="global-ca" class="text-3xl font-header font-black text-white">0.00$</div>
+                </div>
+                <div class="bg-[#0b0b10]/90 p-5 rounded-xl border-t-4 border-t-green-500 border border-purple-900/20 shadow-xl">
+                    <span class="text-xs text-green-400 uppercase font-black tracking-widest block mb-1">Bénéfices Globaux (50%)</span>
+                    <div id="global-benef" class="text-3xl font-header font-black text-white">0.00$</div>
+                </div>
+                <div class="bg-[#0b0b10]/90 p-5 rounded-xl border-t-4 border-t-purple-500 border border-purple-900/20 shadow-xl">
+                    <span class="text-xs text-purple-400 uppercase font-black tracking-widest block mb-1">Nombre total de ventes</span>
+                    <div id="global-ventes" class="text-3xl font-header font-black text-white">0</div>
+                </div>
+            </div>
+
+            <!-- POINTEUSE & FACTURE -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-[#0b0b10]/90 p-6 rounded-xl border border-purple-900/20 flex flex-col justify-between space-y-5 shadow-xl">
+                    <div>
+                        <h3 class="text-lg font-header font-bold text-white uppercase tracking-wider flex items-center">
+                            <i class="fa-solid fa-user-clock mr-2 text-purple-500"></i>Pointeuse Atelier
+                        </h3>
+                        <div class="w-full h-px bg-purple-900/30 mt-2"></div>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-gray-400 mb-1 text-xs uppercase tracking-wider font-bold">Session Active</label>
+                        <div id="pointeuse-session-name" class="w-full bg-[#14141f] border border-purple-900/40 rounded-lg p-3 text-white font-bold text-base"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 pt-2">
+                        <button onclick="gererService(true)" class="bg-green-600 hover:bg-green-700 text-white font-header font-bold py-3 rounded-lg uppercase text-xs tracking-wider transition shadow-md">
+                            <i class="fa-solid fa-play mr-2"></i>Prise de Service
+                        </button>
+                        <button onclick="gererService(false)" class="bg-red-600 hover:bg-red-700 text-white font-header font-bold py-3 rounded-lg uppercase text-xs tracking-wider transition shadow-md">
+                            <i class="fa-solid fa-stop mr-2"></i>Fin de Service
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-[#0b0b10]/90 p-6 rounded-xl border border-purple-900/40 space-y-5 shadow-xl">
+                    <div>
+                        <h3 class="text-lg font-header font-bold text-white uppercase tracking-wider flex items-center">
+                            <i class="fa-solid fa-file-invoice-dollar mr-2 text-purple-500"></i>Nouvelle Facture
+                        </h3>
+                        <div class="w-full h-px bg-purple-900/30 mt-2"></div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <label class="block text-gray-400 text-xs uppercase tracking-wider font-bold">Mécano Émetteur</label>
+                            <div id="facture-session-name" class="w-full bg-[#14141f] border border-purple-900/40 rounded-lg p-3 text-purple-400 font-bold text-sm"></div>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="block text-gray-400 text-xs uppercase tracking-wider font-bold">Montant facturé ($)</label>
+                            <input type="number" id="staff-amount" oninput="calculerPartsLibres()" placeholder="Ex: 15000" class="w-full bg-[#14141f] border border-purple-500 rounded-lg p-3 text-white font-bold text-sm focus:outline-none transition">
+                        </div>
+                    </div>
+                    <div class="space-y-2 bg-[#14141f] p-4 rounded-lg border border-purple-900/30 text-sm">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400 font-medium">Bénéfice Garage (50%) :</span>
+                            <span id="res-benefice" class="font-header font-bold text-blue-400">0.00$</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-400 font-medium">Votre Salaire (<span id="txt-taux-apercu">0</span>%) :</span>
+                            <span id="res-salaire" class="font-header font-bold text-green-400">0.00$</span>
+                        </div>
+                    </div>
+                    <button onclick="validerVenteLocale()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-header font-bold py-3 rounded-lg uppercase tracking-wider transition text-xs shadow-lg">
+                        Enregistrer la Vente
+                    </button>
+                </div>
+            </div>
+
+            <!-- FIL D'ACTU / DERNIÈRES FACTURES -->
+            <div class="bg-[#0b0b10]/90 p-5 rounded-xl border border-purple-900/20 shadow-xl space-y-3">
+                <h4 class="text-sm font-header font-black text-gray-300 uppercase tracking-widest flex items-center">
+                    <span class="w-1.5 h-3 bg-blue-500 mr-2 rounded-sm"></span> Flux des Factures Récentes
+                </h4>
+                <div id="recent-invoices-list" class="space-y-2 max-h-40 overflow-y-auto pr-2 text-xs divide-y divide-purple-900/10">
+                    <p class="text-gray-500 italic p-2">Aucune facture enregistrée pour le moment.</p>
+                </div>
+            </div>
+
+            <!-- REGISTRE -->
+            <div class="bg-[#0b0b10]/90 rounded-xl border border-purple-900/20 shadow-2xl overflow-hidden">
+                <div class="p-5 bg-carbon border-b border-purple-900/30 flex items-center">
+                    <h3 class="text-lg font-header font-black text-white uppercase tracking-wider">
+                        <span class="text-purple-500">Benny's</span> Registre du Personnel
+                    </h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[850px]">
+                        <thead>
+                            <tr class="text-xs uppercase tracking-widest text-gray-400 bg-[#12121a] border-b border-purple-900/30">
+                                <th class="p-4 font-bold">Nom / Prénom</th>
+                                <th class="p-4 font-bold text-center">Statut</th>
+                                <th class="p-4 font-bold">Grade</th>
+                                <th class="p-4 font-bold text-blue-400">CA Généré</th>
+                                <th class="p-4 font-bold text-green-400">Part Garage (50%)</th>
+                                <th class="p-4 text-center font-bold">Ventes</th>
+                                <th class="p-4 font-bold text-green-400">Salaire Cumulé</th>
+                                <th class="p-4 font-header font-semibold text-purple-400">Primes</th>
+                                <th id="th-actions" class="p-4 text-center font-bold hidden">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-employes-body" class="text-sm divide-y divide-purple-900/10"></tbody>
+                    </table>
+                </div>
+                <div class="p-4 bg-[#12121a] border-t border-purple-900/20 flex justify-end">
+                    <div class="bg-[#08080c] px-5 py-3 rounded-lg border border-purple-900/40 text-right shadow-inner">
+                        <span class="text-xs text-gray-500 uppercase font-black tracking-wider mr-3">Total Salaires à Verser :</span>
+                        <span id="total-salaires-cell" class="font-header font-black text-xl text-green-400 neon-text">0.00$</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODALE DE CONNEXION -->
+    <div id="login-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex justify-center items-center hidden p-4">
+        <div class="bg-[#0b0b10] border-2 border-purple-600 rounded-xl w-full max-w-md shadow-2xl overflow-hidden neon-border-glow">
+            <div class="bg-carbon p-4 border-b border-purple-900/30 text-center">
+                <h3 class="font-header font-black text-lg text-white uppercase tracking-wider">
+                    <i class="fa-solid fa-lock text-purple-500 mr-2"></i>Connexion Atelier Benny's
+                </h3>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="space-y-1">
+                    <label class="block text-gray-400 text-xs font-bold uppercase tracking-wider">Identifiant (Prénom)</label>
+                    <input type="text" id="login-user" placeholder="Ex: rio, rafael, katalina..." class="w-full bg-[#14141f] border border-purple-900/50 rounded-lg p-2.5 text-white focus:outline-none focus:border-purple-500">
+                </div>
+                <div class="space-y-1">
+                    <label class="block text-gray-400 text-xs font-bold uppercase tracking-wider">Mot de passe</label>
+                    <input type="password" id="login-pass" placeholder="••••••••" class="w-full bg-[#14141f] border border-purple-900/50 rounded-lg p-2.5 text-white focus:outline-none focus:border-purple-500">
+                </div>
+                <div id="login-error" class="text-red-400 text-xs font-bold hidden bg-red-950/30 p-2 rounded border border-red-900/50">
+                    <i class="fa-solid fa-triangle-exclamation mr-1"></i> Identifiants incorrects.
+                </div>
+                <div class="flex space-x-3 pt-2">
+                    <button onclick="closeLoginModal()" class="w-1/3 bg-zinc-800 hover:bg-zinc-700 text-gray-300 font-bold py-2 rounded-lg text-xs uppercase tracking-wider transition">Annuler</button>
+                    <button onclick="tenterConnexion()" class="w-2/3 bg-purple-600 hover:bg-purple-700 text-white font-header font-bold py-2 rounded-lg text-xs uppercase tracking-wider transition shadow-lg">Se Connecter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE GESTION EQUIPE (PATRON ONLY) -->
+    <div id="team-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex justify-center items-center hidden p-4">
+        <div class="bg-[#0b0b10] border-2 border-purple-600 rounded-xl w-full max-w-2xl shadow-2xl overflow-hidden">
+            <div class="bg-carbon p-4 border-b border-purple-900/30 flex justify-between items-center">
+                <h3 class="font-header font-black text-lg text-white uppercase tracking-wider">
+                    <i class="fa-solid fa-users-gear text-purple-500 mr-2"></i>Gestion des effectifs Benny's
+                </h3>
+                <button onclick="closeManageTeamModal()" class="text-gray-400 hover:text-white font-bold">X</button>
+            </div>
+            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6 max-h-[75vh] overflow-y-auto">
+                <!-- Ajouter Recrue -->
+                <div class="space-y-3 bg-[#11111a] p-4 rounded-lg border border-purple-900/30">
+                    <h4 class="font-header text-sm font-bold text-purple-400 uppercase tracking-wider">Recruter un mécanicien</h4>
+                    <div>
+                        <label class="block text-xs text-gray-400 uppercase mb-1">Identifiant de Connexion</label>
+                        <input type="text" id="new-emp-id" placeholder="Ex: lorenzo" class="w-full bg-[#14141f] border border-purple-900/40 rounded p-2 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 uppercase mb-1">Nom Complet en Ville</label>
+                        <input type="text" id="new-emp-nom" placeholder="Ex: Lorenzo Bravo" class="w-full bg-[#14141f] border border-purple-900/40 rounded p-2 text-sm text-white">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs text-gray-400 uppercase mb-1">Grade</label>
+                            <select id="new-emp-grade" class="w-full bg-[#14141f] border border-purple-900/40 rounded p-2 text-sm text-white focus:outline-none">
+                                <option value="MECANO">MECANO</option>
+                                <option value="MECANO VALIDE">MECANO VALIDE</option>
+                                <option value="MECANO EXPERT">MECANO EXPERT</option>
+                                <option value="RESPONSABLE RC">RESPONSABLE RC</option>
+                                <option value="CHEF ATELIER">CHEF ATELIER</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-400 uppercase mb-1">Taux (Ex: 0.20)</label>
+                            <input type="number" step="0.01" id="new-emp-taux" placeholder="0.20" class="w-full bg-[#14141f] border border-purple-900/40 rounded p-2 text-sm text-white">
+                        </div>
+                    </div>
+                    <button onclick="recruterEmploye()" class="w-full bg-green-600 hover:bg-green-700 py-2 rounded text-xs font-bold uppercase tracking-wider text-white transition">Embaucher</button>
+                </div>
+
+                <!-- Modifier / Virer existant -->
+                <div class="space-y-3 bg-[#11111a] p-4 rounded-lg border border-purple-900/30 flex flex-col justify-between">
+                    <div>
+                        <h4 class="font-header text-sm font-bold text-red-400 uppercase tracking-wider mb-2">Modifier ou Licencier</h4>
+                        <label class="block text-xs text-gray-400 uppercase mb-1">Choisir l'employé</label>
+                        <select id="select-manage-emp" onchange="loadSelectedEmpDetails()" class="w-full bg-[#14141f] border border-purple-900/40 rounded p-2 text-sm text-white focus:outline-none"></select>
+                        
+                        <div class="grid grid-cols-2 gap-2 mt-3">
+                            <div>
+                                <label class="block text-xs text-gray-400 uppercase mb-1">Nouveau Grade</label>
+                                <select id="edit-emp-grade" class="w-full bg-[#14141f] border border-purple-900/40 rounded p-2 text-sm text-white">
+                                    <option value="MECANO">MECANO</option>
+                                    <option value="MECANO VALIDE">MECANO VALIDE</option>
+                                    <option value="MECANO EXPERT">MECANO EXPERT</option>
+                                    <option value="RESPONSABLE RC">RESPONSABLE RC</option>
+                                    <option value="CHEF ATELIER">CHEF ATELIER</option>
+                                    <option value="CO-PATRON">CO-PATRON</option>
+                                    <option value="PATRON">PATRON</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-400 uppercase mb-1">Nouveau Taux</label>
+                                <input type="number" step="0.01" id="edit-emp-taux" class="w-full bg-[#14141f] border border-purple-900/40 rounded p-2 text-sm text-white">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 pt-2">
+                        <button onclick="virerEmploye()" class="bg-red-950/40 hover:bg-red-800 border border-red-900 text-red-200 hover:text-white py-2 rounded text-xs font-bold uppercase tracking-wide transition">Licencier</button>
+                        <button onclick="sauvegarderModifsEmploye()" class="bg-purple-600 hover:bg-purple-700 py-2 rounded text-xs font-bold uppercase tracking-wide text-white transition">Mettre à Jour</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================= CONFIGURATION WEBHOOKS DISCORD =================
+        const WEBHOOK_FACTURES = "https://discord.com/api/webhooks/1519946545070604451/4y1DLa6U3sahbCDnIHU_87v7N72wHlBPs2JjMhc5wYqJ8qOWQRHV0tZ20aJlJm4guP-F";
+        const WEBHOOK_POINTEUSE = "https://discord.com/api/webhooks/1519948888897884231/4b8Nx5PcDh39ICB7wcDYMKxQ-xupO0J1FrxP6JLv_f1_5qxSkqFbAu8rM8AYaPYPp0JL";
+        const WEBHOOK_RENDEZVOUS = "https://discord.com/api/webhooks/1519949122138804385/mcly_239R0OiaQ6AwmxhiDzS9uSozqAzbcOTx4xwtrEf6vaEWKfw3Klel9a1_UW9rlUn";
+
+        let employeConnecteIndex = null;
+
+        const employesParDefaut = [
+            { id: "rio", nom: "Rio Rubio", password: "Benny2026!", grade: "PATRON", ca: 0, benef: 0, ventes: 0, salaire: 0, prime: 0, taux: 0.50, enService: false },
+            { id: "rafael", nom: "Rafael De Léon", password: "Benny2026!", grade: "CO-PATRON", ca: 0, benef: 0, ventes: 0, salaire: 0, prime: 0, taux: 0.45, enService: false },
+            { id: "guapo", nom: "Guapo Garcia", password: "Benny2026!", grade: "CHEF ATELIER", ca: 0, benef: 0, ventes: 0, salaire: 0, prime: 0, taux: 0.40, enService: false },
+            { id: "rodrigo", nom: "Rodrigo Rubio", password: "Benny2026!", grade: "RESPONSABLE RC", ca: 0, benef: 0, ventes: 0, salaire: 0, prime: 0, taux: 0.40, enService: false },
+            { id: "belen", nom: "Belén De Léon", password: "Benny2026!", grade: "RESPONSABLE RC", ca: 0, benef: 0, ventes: 0, salaire: 0, prime: 0, taux: 0.40, enService: false },
+            { id: "katalina", nom: "Katalina Garcia", password: "Benny2026!", grade: "MECANO EXPERT", ca: 0, benef: 0, ventes: 0, salaire: 0, prime: 0, taux: 0.30, enService: false },
+            { id: "emilio", nom: "Emilio Garcia", password: "Benny2026!", grade: "MECANO EXPERT", ca: 0, benef: 0, ventes: 0, salaire: 0, prime: 0, taux: 0.30, enService: false },
+            { id: "pablo", nom: "Pablo Ramirez", password: "Benny2026!", grade: "MECANO VALIDE", ca: 0, benef: 0, ventes: 0, salaire: 0, prime: 0, taux: 0.25, enService: false },
+            { id: "ismo", nom: "Ismo Ramirez", password: "Benny2026!", grade: "MECANO VALIDE", ca: 0, benef: 0, ventes: 0, salaire: 0, prime: 0, taux: 0.25, enService: false },
+            { id: "abril", nom: "Abril Garcia", password: "Benny2026!", grade: "MECANO", ca: 0, benef: 0, ventes: 0, salaire: 0, prime: 0, taux: 0.20, enService: false },
+            { id: "erwan", nom: "Erwan Garcia", password: "Benny2026!", grade: "MECANO", ca: 0, benef: 0, ventes: 0, salaire: 0, prime: 0, taux: 0.20, enService: false },
+            { id: "max", nom: "Max Nerdez", password: "Benny2026!", grade: "MECANO", ca: 0, benef: 0, ventes: 0, salaire: 0, prime: 0, taux: 0.20, enService: false },
+            { id: "nino", nom: "Nino Garcia", password: "Benny2026!", grade: "MECANO", ca: 0, benef: 0, ventes: 0, salaire: 0, prime: 0, taux: 0.20, enService: false },
+            { id: "alvaro", nom: "Alvaro De La Muerte", password: "Benny2026!", grade: "MECANO", ca: 0, benef: 0, ventes: 0, salaire: 0, prime: 0, taux: 0.20, enService: false },
+            { id: "rayon", nom: "Rayon", password: "Benny2026!", grade: "MECANO", ca: 0, benef: 0, ventes: 0, salaire: 0, prime: 0, taux: 0.20, enService: false },
+            { id: "zoe", nom: "Zoé Torres", password: "Benny2026!", grade: "MECANO", ca: 0, benef: 0, ventes: 0, salaire: 0, prime: 0, taux: 0.20, enService: false }
+        ];
+
+        let employes = JSON.parse(localStorage.getItem('bennys_staff_data')) || employesParDefaut;
+        let facturesRecentes = JSON.parse(localStorage.getItem('bennys_recent_invoices')) || [];
+
+        function sauvegarderDonnees() {
+            localStorage.setItem('bennys_staff_data', JSON.stringify(employes));
+            localStorage.setItem('bennys_recent_invoices', JSON.stringify(facturesRecentes));
+        }
+
+        function toggleNeonAmbiance() {
+            document.getElementById('navbar').classList.toggle('neon-lowrider');
+        }
+
+        function initialiserDonnies() {
+            const tbody = document.getElementById('table-employes-body');
+            tbody.innerHTML = "";
+            let actifsCount = 0;
+
+            // Déterminer le meilleur mécanicien (plus gros CA > 0)
+            let maxCA = 0;
+            let topMecanoIndex = null;
+            employes.forEach((emp, index) => {
+                if (emp.ca > maxCA) {
+                    maxCA = emp.ca;
+                    topMecanoIndex = index;
+                }
+            });
+
+            let estPatron = false;
+            if (employeConnecteIndex !== null) {
+                const grade = employes[employeConnecteIndex].grade;
+                if (grade === "PATRON" || grade === "CO-PATRON") estPatron = true;
+            }
+
+            if (estPatron) {
+                document.getElementById('th-actions').classList.remove('hidden');
+                document.getElementById('btn-clear-data').classList.remove('hidden');
+                document.getElementById('btn-manage-team').classList.remove('hidden');
+            } else {
+                document.getElementById('th-actions').classList.add('hidden');
+                document.getElementById('btn-clear-data').classList.add('hidden');
+                document.getElementById('btn-manage-team').classList.add('hidden');
+            }
+
+            employes.forEach((emp, index) => {
+                if(emp.enService) actifsCount++;
+
+                const badgeStatut = emp.enService 
+                    ? `<span class="bg-green-500/10 text-green-400 border border-green-500/40 text-xs px-2.5 py-1 rounded-md font-bold tracking-wide">● EN SERVICE</span>`
+                    : `<span class="bg-gray-900/80 text-gray-500 border border-gray-800 text-xs px-2.5 py-1 rounded-md tracking-wide">HORS SERVICE</span>`;
+
+                let row = document.createElement('tr');
+                row.className = emp.enService ? "bg-green-500/[0.02] hover:bg-green-500/[0.05] transition" : "hover:bg-purple-500/[0.02] transition";
+                
+                if(employeConnecteIndex === index) {
+                    row.className = "bg-purple-500/[0.05] border-y border-purple-500/30 font-semibold";
+                }
+
+                let actionsCell = estPatron 
+                    ? `<td class="p-4 text-center">
+                            <button onclick="ajouterPrime(${index})" class="px-2 py-1 bg-purple-900/40 hover:bg-purple-600 border border-purple-500/40 hover:border-purple-400 text-purple-300 hover:text-white rounded text-xs font-bold transition">
+                                <i class="fa-solid fa-plus mr-1"></i> Prime
+                            </button>
+                       </td>` 
+                    : '';
+
+                // Label ou Icône pour le Top Mécano
+                let topBadge = "";
+                if(index === topMecanoIndex && maxCA > 0) {
+                    topBadge = `<span class="ml-2 bg-amber-500/10 text-amber-400 border border-amber-500/30 text-[10px] tracking-widest font-black px-1.5 py-0.5 rounded uppercase"><i class="fa-solid fa-crown mr-1"></i>Top</span>`;
+                }
+
+                row.innerHTML = `
+                    <td class="p-4 font-bold text-white border-l-2 ${emp.enService ? 'border-green-500' : 'border-purple-600'}">
+                        <span class="flex items-center">${emp.nom} ${employeConnecteIndex === index ? '<span class="text-xs text-purple-400 font-mono ml-1">(Moi)</span>' : ''} ${topBadge}</span>
+                    </td>
+                    <td class="p-4 text-center">${badgeStatut}</td>
+                    <td class="p-4 text-xs text-gray-300 font-semibold"><span class="bg-gray-800 border border-purple-900/40 px-2.5 py-1 rounded-md">${emp.grade}</span></td>
+                    <td class="p-4 font-header font-bold text-blue-400">${emp.ca.toFixed(2)}$</td>
+                    <td class="p-4 font-header font-bold text-green-500">${emp.benef.toFixed(2)}$</td>
+                    <td class="p-4 text-center text-gray-300 font-bold">${emp.ventes}</td>
+                    <td class="p-4 font-header font-bold text-green-400">${emp.salaire.toFixed(2)}$</td>
+                    <td class="p-4 font-header font-semibold text-purple-400">${emp.prime.toFixed(2)}$</td>
+                    ${actionsCell}
+                `;
+                tbody.appendChild(row);
+            });
+
+            document.getElementById('mecanos-actifs-count').innerHTML = `<i class="fa-solid fa-user-clock mr-2"></i>${actifsCount} en service`;
+            
+            if(employeConnecteIndex !== null) {
+                const connectedEmp = employes[employeConnecteIndex];
+                document.getElementById('pointeuse-session-name').innerText = connectedEmp.nom;
+                document.getElementById('facture-session-name').innerText = `${connectedEmp.nom} (${connectedEmp.taux * 100}%)`;
+                document.getElementById('txt-taux-apercu').innerText = (connectedEmp.taux * 100);
+            }
+
+            afficherFacturesRecentes();
+            calculerTotauxGlobaux();
+            calculerPartsLibres();
+        }
+
+        function afficherFacturesRecentes() {
+            const list = document.getElementById('recent-invoices-list');
+            if (facturesRecentes.length === 0) {
+                list.innerHTML = `<p class="text-gray-500 italic p-1">Aucune facture enregistrée pour le moment.</p>`;
+                return;
+            }
+            list.innerHTML = facturesRecentes.map(fact => `
+                <div class="flex justify-between items-center py-2 text-gray-300">
+                    <div>
+                        <span class="text-purple-400 font-bold">${fact.mecanicien}</span> 
+                        <span class="text-gray-500">a généré</span> <span class="text-white font-bold">${fact.montant.toFixed(2)}$</span>
+                    </div>
+                    <div class="text-gray-500 text-[10px] font-mono">${fact.date}</div>
+                </div>
+            `).join('');
+        }
+
+        // ================= DISCORD LOGS =================
+        function envoyerLogDiscord(mecanicien, grade, totalFacture, partGarage, salaireMecano) {
+            if (!WEBHOOK_FACTURES) return;
+            const payload = {
+                embeds: [{
+                    title: "🛠️ NOUVELLE FACTURE ENREGISTRÉE",
+                    color: 10041335,
+                    fields: [
+                        { name: "👤 Mécano", value: `**${mecanicien}** (${grade})`, inline: true },
+                        { name: "💰 Montant Total", value: `\`${totalFacture.toFixed(2)}$\``, inline: true },
+                        { name: "🏢 Part Benny's (50%)", value: `${partGarage.toFixed(2)}$`, inline: false },
+                        { name: "🔧 Salaire Mécano", value: `${salaireMecano.toFixed(2)}$`, inline: true }
+                    ],
+                    footer: { text: "Benny's Original Motorworks - Facturation" },
+                    timestamp: new Date().toISOString()
+                }]
+            };
+            fetch(WEBHOOK_FACTURES, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        }
+
+        function envoyerServiceDiscord(mecanicien, grade, prendService) {
+            if (!WEBHOOK_POINTEUSE) return;
+            const payload = {
+                embeds: [{
+                    title: prendService ? "🟢 PRISE DE SERVICE" : "🔴 FIN DE SERVICE",
+                    color: prendService ? 3066993 : 15158332,
+                    description: prendService 
+                        ? `**${mecanicien}** (${grade}) vient de prendre son service à l'atelier !`
+                        : `**${mecanicien}** (${grade}) a quitté son poste.`,
+                    footer: { text: "Benny's Original Motorworks - Pointeuse" },
+                    timestamp: new Date().toISOString()
+                }]
+            };
+            fetch(WEBHOOK_POINTEUSE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        }
+
+        function envoyerPrimeDiscord(patronNom, employeNom, montant) {
+            if (!WEBHOOK_POINTEUSE) return;
+            const payload = {
+                embeds: [{
+                    title: "💵 PRIME ACCORDÉE",
+                    color: 9384170, 
+                    description: `**${patronNom}** a accordé une prime de **${montant.toFixed(2)}$** à **${employeNom}** pour son travail remarquable de la semaine ! 🚀`,
+                    footer: { text: "Benny's Staff - Comptabilité" },
+                    timestamp: new Date().toISOString()
+                }]
+            };
+            fetch(WEBHOOK_POINTEUSE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        }
+
+        function envoyerProjetDiscord() {
+            const nom = document.getElementById('client-nom').value.trim();
+            const tel = document.getElementById('client-tel').value.trim();
+            const vehicule = document.getElementById('client-vehicule').value.trim();
+            
+            if(!nom || !tel || !vehicule) { alert("Veuillez remplir votre Nom, Téléphone et le Véhicule."); return; }
+
+            let mods = [];
+            if(document.getElementById('mod-moteur').checked) mods.push("Optimisation Moteur (Performances)");
+            if(document.getElementById('mod-peinture').checked) mods.push("Peinture custom / Motifs");
+            if(document.getElementById('mod-carrosserie').checked) mods.push("Kit Carrosserie (Aileron, Jantes...)");
+            if(document.getElementById('mod-hydro').checked) mods.push("Suspensions Hydrauliques");
+            let modText = mods.length > 0 ? mods.join('\n- ') : "Modifications esthétiques libres";
+
+            if (!WEBHOOK_RENDEZVOUS) return;
+
+            const payload = {
+                embeds: [{
+                    title: "📂 NOUVEAU PROJET DEPOUSSIÉRÉ (DEVIS CLIENT)",
+                    color: 16753920,
+                    fields: [
+                        { name: "👤 Client", value: nom, inline: true },
+                        { name: "📞 Téléphone", value: tel, inline: true },
+                        { name: "🚘 Véhicule", value: vehicule, inline: false },
+                        { name: "🔧 Travaux Demandés", value: `- ${modText}`, inline: false }
+                    ],
+                    footer: { text: "Terminal Client - Benny's Website" },
+                    timestamp: new Date().toISOString()
+                }]
+            };
+
+            fetch(WEBHOOK_RENDEZVOUS, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).then(() => {
+                alert("Votre projet a été transmis sur notre terminal ! Nos mécanos reviennent vers vous.");
+                document.getElementById('client-nom').value = ""; document.getElementById('client-tel').value = ""; document.getElementById('client-vehicule').value = "";
+                document.getElementById('mod-moteur').checked = false; document.getElementById('mod-peinture').checked = false; document.getElementById('mod-carrosserie').checked = false; document.getElementById('mod-hydro').checked = false;
+            }).catch(err => alert("Erreur d'envoi."));
+        }
+
+        // ================= GESTION EQUIPE MODAL =================
+        function openManageTeamModal() {
+            const select = document.getElementById('select-manage-emp');
+            select.innerHTML = employes.map((emp, idx) => `<option value="${idx}">${emp.nom} (${emp.grade})</option>`).join('');
+            loadSelectedEmpDetails();
+            document.getElementById('team-modal').classList.remove('hidden');
+        }
+        function closeManageTeamModal() { document.getElementById('team-modal').classList.add('hidden'); }
+        
+        function loadSelectedEmpDetails() {
+            const idx = document.getElementById('select-manage-emp').value;
+            if(idx === "") return;
+            document.getElementById('edit-emp-grade').value = employes[idx].grade;
+            document.getElementById('edit-emp-taux').value = employes[idx].taux;
+        }
+
+        function recruterEmploye() {
+            const id = document.getElementById('new-emp-id').value.trim().toLowerCase();
+            const nom = document.getElementById('new-emp-nom').value.trim();
+            const grade = document.getElementById('new-emp-grade').value;
+            const taux = parseFloat(document.getElementById('new-emp-taux').value) || 0.20;
+
+            if(!id || !nom) { alert("Champs invalides."); return; }
+            if(employes.some(e => e.id === id)) { alert("Cet identifiant existe déjà !"); return; }
+
+            employes.push({ id, nom, password: "Benny2026!", grade, ca:0, benef:0, ventes:0, salaire:0, prime:0, taux, enService:false });
+            sauvegarderDonnees();
+            initialiserDonnies();
+            openManageTeamModal(); 
+            alert(`${nom} a intégré l'équipe de Benny's ! Mot de passe temporaire : Benny2026!`);
+        }
+
+        function sauvegarderModifsEmploye() {
+            const idx = document.getElementById('select-manage-emp').value;
+            employes[idx].grade = document.getElementById('edit-emp-grade').value;
+            employes[idx].taux = parseFloat(document.getElementById('edit-emp-taux').value) || 0.20;
+            sauvegarderDonnees();
+            initialiserDonnies();
+            alert("Fiche employé mise à jour !");
+        }
+
+        function virerEmploye() {
+            const idx = document.getElementById('select-manage-emp').value;
+            if(confirm(`Supprimer définitivement ${employes[idx].nom} de l'équipe ?`)) {
+                employes.splice(idx, 1);
+                sauvegarderDonnees();
+                initialiserDonnies();
+                openManageTeamModal();
+                alert("Licenciement acté.");
+            }
+        }
+
+        // ================= FONCTIONS SYSTÈME LOCALES =================
+        function ajouterPrime(index) {
+            let montant = prompt(`Entrer le montant de la prime pour ${employes[index].nom} ($) :`);
+            if (montant === null) return;
+            montant = parseFloat(montant);
+            if (isNaN(montant) || montant <= 0) { alert("Montant invalide."); return; }
+            
+            employes[index].prime += montant;
+            employes[index].salaire += montant;
+            
+            const patronNom = employeConnecteIndex !== null ? employes[employeConnecteIndex].nom : "Un Patron";
+            envoyerPrimeDiscord(patronNom, employes[index].nom, montant);
+            
+            sauvegarderDonnees();
+            initialiserDonnies();
+        }
+
+        function validerVenteLocale() {
+            if(employeConnecteIndex === null) return;
+            const montant = parseFloat(document.getElementById('staff-amount').value) || 0;
+            if(montant <= 0) { alert("Veuillez entrer un montant valide."); return; }
+
+            const emp = employes[employeConnecteIndex];
+            const partGarage = montant * 0.50;
+            const salaireMecano = montant * emp.taux;
+
+            emp.ca += montant;
+            emp.benef += partGarage;
+            emp.ventes += 1;
+            emp.salaire += salaireMecano;
+
+            const now = new Date();
+            facturesRecentes.unshift({
+                mecanicien: emp.nom,
+                montant: montant,
+                date: `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`
+            });
+            if(facturesRecentes.length > 5) facturesRecentes.pop();
+
+            sauvegarderDonnees();
+            envoyerLogDiscord(emp.nom, emp.grade, montant, partGarage, salaireMecano);
+
+            document.getElementById('staff-amount').value = "";
+            initialiserDonnies();
+            alert("Vente enregistrée et envoyée sur Discord !");
+        }
+
+        function reinitialiserSemaine() {
+            if (confirm("⚠️ ATTENTION : Tu vas effacer le registre de la semaine pour tout le monde. Confirmer ?")) {
+                employes.forEach(emp => {
+                    emp.ca = 0; emp.benef = 0; emp.ventes = 0; emp.salaire = 0; emp.prime = 0; emp.enService = false;
+                });
+                facturesRecentes = [];
+                sauvegarderDonnees();
+                initialiserDonnies();
+                alert("Données remises à zéro !");
+            }
+        }
+
+        function handleStaffNav() {
+            if(employeConnecteIndex !== null) switchTab('staff');
+            else openLoginModal();
+        }
+
+        function openLoginModal() {
+            document.getElementById('login-error').classList.add('hidden');
+            document.getElementById('login-user').value = ""; document.getElementById('login-pass').value = "";
+            document.getElementById('login-modal').classList.remove('hidden');
+        }
+        function closeLoginModal() { document.getElementById('login-modal').classList.add('hidden'); }
+
+        function tenterConnexion() {
+            const userIn = document.getElementById('login-user').value.trim().toLowerCase();
+            const passIn = document.getElementById('login-pass').value;
+            const index = employes.findIndex(emp => emp.id === userIn || emp.nom.toLowerCase() === userIn);
+            
+            if(index !== -1 && employes[index].password === passIn) {
+                employeConnecteIndex = index;
+                closeLoginModal();
+                document.getElementById('nav-user-connected').innerText = `(${employes[index].nom})`;
+                document.getElementById('nav-user-connected').classList.remove('hidden');
+                initialiserDonnies();
+                switchTab('staff');
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        function deconnecterStaff() {
+            if (employeConnecteIndex !== null && employes[employeConnecteIndex].enService) {
+                gererService(false);
+            }
+            employeConnecteIndex = null;
+            document.getElementById('nav-user-connected').classList.add('hidden');
+            switchTab('client');
+            initialiserDonnies();
+            alert("Déconnecté.");
+        }
+
+        function gererService(prendreService) {
+            if(employeConnecteIndex === null) return;
+            const emp = employes[employeConnecteIndex];
+            if (prendreService) {
+                if(emp.enService) { alert("Déjà en service !"); return; }
+                emp.enService = true;
+                envoyerServiceDiscord(emp.nom, emp.grade, true);
+            } else {
+                if(!emp.enService) { alert("Déjà hors service !"); return; }
+                emp.enService = false;
+                envoyerServiceDiscord(emp.nom, emp.grade, false);
+            }
+            sauvegarderDonnees();
+            initialiserDonnies();
+        }
+
+        function calculerTotauxGlobaux() {
+            let totalCA = 0; let totalBenef = 0; let totalVentes = 0; let totalSalaires = 0;
+            employes.forEach(emp => {
+                totalCA += emp.ca; totalBenef += emp.benef; totalVentes += emp.ventes; totalSalaires += emp.salaire;
+            });
+            document.getElementById('global-ca').innerText = totalCA.toFixed(2) + "$";
+            document.getElementById('global-benef').innerText = totalBenef.toFixed(2) + "$";
+            document.getElementById('global-ventes').innerText = totalVentes;
+            document.getElementById('total-salaires-cell').innerText = totalSalaires.toFixed(2) + "$";
+        }
+
+        function switchTab(tab) {
+            const clientTab = document.getElementById('tab-client');
+            const staffTab = document.getElementById('tab-staff');
+            const btnClient = document.getElementById('btn-client');
+            const btnStaff = document.getElementById('btn-staff');
+
+            if (tab === 'client') {
+                clientTab.classList.remove('hidden'); staffTab.classList.add('hidden');
+                btnClient.className = "px-5 py-2 rounded font-bold font-header text-sm tracking-wider uppercase border border-purple-500 bg-purple-600 text-white shadow-lg shadow-purple-600/20 transition-all duration-300";
+                btnStaff.className = "px-5 py-2 rounded font-bold font-header text-sm tracking-wider uppercase border border-gray-700 bg-[#161622] text-gray-400 hover:border-purple-500 hover:text-white transition-all duration-300";
+            } else {
+                clientTab.classList.add('hidden'); staffTab.classList.remove('hidden');
+                btnClient.className = "px-5 py-2 rounded font-bold font-header text-sm tracking-wider uppercase border border-gray-700 bg-[#161622] text-gray-400 hover:border-purple-500 hover:text-white transition-all duration-300";
+                btnStaff.className = "px-5 py-2 rounded font-bold font-header text-sm tracking-wider uppercase border border-purple-500 bg-purple-600 text-white shadow-lg shadow-purple-600/20 transition-all duration-300";
+            }
+        }
+
+        function toggleGarage(isOpen) {
+            const banner = document.getElementById('status-banner');
+            const badge = document.getElementById('status-badge');
+            const desc = document.getElementById('status-desc');
+            if (isOpen) {
+                banner.className = "bg-[#0b0b10]/90 border-l-4 border-green-500 p-5 rounded-xl flex justify-between items-center neon-border-glow border border-purple-900/20";
+                badge.className = "px-4 py-2 bg-green-950/80 text-green-400 font-header font-black text-xs rounded-lg border border-green-500 shadow-md shadow-green-500/10 tracking-widest animate-pulse";
+                badge.innerText = "● GARAGE OUVERT";
+                desc.innerText = "Passez faire customiser votre caisse, nos mécanos sont chauds !";
+            } else {
+                banner.className = "bg-[#0b0b10]/90 border-l-4 border-red-500 p-5 rounded-xl flex justify-between items-center border border-purple-900/20";
+                badge.className = "px-4 py-2 bg-red-950/80 text-red-400 font-header font-black text-xs rounded-lg border border-red-500 shadow-md shadow-red-500/10 tracking-widest";
+                badge.innerText = "● GARAGE FERMÉ";
+                desc.innerText = "L'atelier se repose. Suivez nos horaires ou contactez un mécano en ville !";
+            }
+        }
+
+        function calculerPartsLibres() {
+            if(employeConnecteIndex === null) return;
+            const montant = parseFloat(document.getElementById('staff-amount').value) || 0;
+            const emp = employes[employeConnecteIndex];
+            document.getElementById('res-benefice').innerText = (montant * 0.50).toFixed(2) + "$";
+            document.getElementById('res-salaire').innerText = (montant * emp.taux).toFixed(2) + "$";
+        }
+
+        initialiserDonnies();
+    </script>
+</body>
+</html>
